@@ -24,11 +24,11 @@ const useFetch = <T>({
     }
   }, [fetchFuction]);
 
-  const reset = () => {
+  const reset = useCallback(() => {
     setData(null);
     setError(null);
     setLoading(autoFetch);
-  };
+  }, [autoFetch]);
 
   useEffect(() => {
     if (autoFetch) {
