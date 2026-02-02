@@ -16,7 +16,14 @@ const useFetch = <T>({
       setLoading(true);
       setError(null);
       const result = await fetchFuction();
-      setData(result);
+
+      // Only update data if content has actually changed
+      setData((prevData) => {
+        if (JSON.stringify(prevData) === JSON.stringify(result)) {
+          return prevData; // Keep the same reference
+        }
+        return result; // Update with new data
+      });
     } catch (error) {
       throw error;
     } finally {

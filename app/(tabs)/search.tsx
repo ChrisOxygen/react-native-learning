@@ -3,6 +3,7 @@ import SearchBar from "@/components/SearchBar";
 import { icons } from "@/constants/icons";
 import { images } from "@/constants/images";
 import { fetchMovies } from "@/services/api";
+import { updateSearchCount } from "@/services/appwrite";
 import useFetch from "@/services/useFetch";
 import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
@@ -24,17 +25,43 @@ export default function Search() {
 
   useEffect(() => {
     // debounce fetching
-    const delayDebounceFn = setTimeout(() => {
+    const delayDebounceFn = setTimeout(async () => {
       if (searchQuery.trim()) {
         // only fetch if search query is not empty
-        loadMovies();
+        console.log("Searching for:", searchQuery);
+        // console.log("Movies found:", movies[0]);
+        // updateSearchCount(searchQuery, movies[0]);
+        await loadMovies();
+
+        if (movies?.length > 0 && movies?.[0]) {
+          // Update search count only when movies are loaded successfully
+          // and there is a valid search query
+          // Note: Assuming movies[0] is representative for the search term
+          console.log("Updating search count for:", searchQuery);
+          await updateSearchCount(searchQuery, movies[0]);
+        }
       } else {
         reset();
       }
     }, 500); // adjust the debounce delay as needed
 
     return () => clearTimeout(delayDebounceFn);
-  }, [searchQuery, loadMovies, reset]);
+  }, [searchQuery, loadMovies, reset, movies]);
+
+  // useEffect(() => {
+  //   if (
+  //     loadingMovies === false &&
+  //     !error &&
+  //     movies?.length > 0 &&
+  //     searchQuery.trim()
+  //   ) {
+  //     // Update search count only when movies are loaded successfully
+  //     // and there is a valid search query
+  //     // Note: Assuming movies[0] is representative for the search term
+  //     console.log("Updating search count for:", searchQuery);
+  //     updateSearchCount(searchQuery, movies[0]);
+  //   }
+  // }, [searchQuery, movies, loadingMovies, error]);
 
   return (
     <View className="flex-1 bg-primary">

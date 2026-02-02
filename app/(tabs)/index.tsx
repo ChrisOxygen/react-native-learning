@@ -1,8 +1,10 @@
 import MovieCard from "@/components/MovieCard";
 import SearchBar from "@/components/SearchBar";
+import TrendingCard from "@/components/TrendingCard";
 import { icons } from "@/constants/icons";
 import { images } from "@/constants/images";
 import { fetchMovies } from "@/services/api";
+import { getTrendingMovies } from "@/services/appwrite";
 import useFetch from "@/services/useFetch";
 import { useRouter } from "expo-router";
 import React from "react";
@@ -17,6 +19,13 @@ import {
 
 export default function Home() {
   const router = useRouter();
+  const {
+    data: trendingMovies,
+    loading: loadingTrendingMovies,
+    error: trendingMoviesError,
+  } = useFetch({
+    fetchFuction: () => getTrendingMovies(),
+  });
   const {
     data: movies,
     loading: loadingMovies,
@@ -50,15 +59,36 @@ export default function Home() {
             onPress={() => router.push("/search")}
             placeholder="Search movies, TV shows..."
           />
+          {trendingMovies && trendingMovies.length > 0 && (
+            <>
+              <Text className=" text-white font-bold text-lg my-3">
+                Trending Movies
+              </Text>
+              <FlatList
+                data={trendingMovies}
+                horizontal
+                ItemSeparatorComponent={() => <View className="w-4"></View>}
+                showsHorizontalScrollIndicator={false}
+                keyExtractor={(item) => item.movie_id.toString()}
+                className="mb-4 mt-3 "
+                renderItem={({ item, index }) => (
+                  <TrendingCard movie={item} index={index} />
+                )}
+              />
+            </>
+          )}
         </View>
-        {loadingMovies ? (
+        {loadingMovies || loadingTrendingMovies ? (
           <ActivityIndicator size="large" color="#fff" className="my-10" />
-        ) : error ? (
-          <Text>Something went wrong: {error.message}</Text>
+        ) : error || trendingMoviesError ? (
+          <Text>
+            Something went wrong:{" "}
+            {error?.message || trendingMoviesError?.message}
+          </Text>
         ) : (
           <>
             <View className="flex-1 mt-5">
-              <Text className=" text-white font-sembold mb-3">
+              <Text className=" text-white font-bold text-lg mb-3">
                 Latest Movies
               </Text>
               <FlatList
